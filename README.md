@@ -1,5 +1,9 @@
 # Анализ лояльности пользователей Яндекс Афиши
 
+
+**Репозиторий:** https://github.com/IvanDerevyankin1/mle-analiz-loyalnosti-polzovatelej
+
+
 ## Описание проекта
 
 Трансформация исследовательского Jupyter Notebook в структурированное
@@ -24,33 +28,42 @@ Python-приложение с использованием принципов �
 
 ## Установка и запуск
 
-1. Клонировать репозиторий: git clone https://github.com/IvanDerevyankin1/mle-analiz-loyalnosti-polzovatelej.git
- cd mle-analiz-loyalnosti-polzovatelej
- 
+1. Клонировать репозиторий:
+   ```
+   git clone https://github.com/IvanDerevyankin1/mle-analiz-loyalnosti-polzovatelej.git
+   cd mle-analiz-loyalnosti-polzovatelej
+   ```
+
 2. Создать и активировать виртуальное окружение:
- python3 -m venv venv
- source venv/bin/activate # Linux/macOS
- venv\Scripts\activate # Windows
- 
+   ```
+   python3 -m venv venv
+   source venv/bin/activate    # Linux/macOS
+   venv\Scripts\activate       # Windows
+   ```
+
 3. Установить зависимости:
- pip install -r requirements.txt
+   ```
+   pip install -r requirements.txt
+   ```
 
-4. Создать `.env` на основе `.env.example` и вписать доступы к БД: 
-DB_HOST=...
-DB_PORT=6432
-DB_USER=...
-DB_PASSWORD=...
-DB_NAME=data-analyst-afisha
-
+4. Создать `.env` на основе `.env.example` и вписать доступы к БД:
+   ```
+   DB_HOST=...
+   DB_PORT=6432
+   DB_USER=...
+   DB_PASSWORD=...
+   DB_NAME=data-analyst-afisha
+   ```
 
 5. Скачать `final_tickets_tenge_df.csv`
-([ссылка](https://code.s3.yandex.net/datasets/final_tickets_tenge_df.csv))
-и положить в папку `data/`.
+   ([ссылка](https://code.s3.yandex.net/datasets/final_tickets_tenge_df.csv))
+   и положить в папку `data/`.
 
 6. Запустить приложение:
- python3 main.py
- 
- 
+   ```
+   python3 main.py
+   ```
+
 После запуска в терминал выводится лог по всем шагам и итоговый отчёт,
 в `plots/` сохраняются 13 графиков, в `reports/report.txt` — полный
 текстовый отчёт.
@@ -65,8 +78,9 @@ DB_NAME=data-analyst-afisha
 - С числом заказов сильнее всего связаны `avg_days_between` (phi_k = 0,28)
 и `avg_revenue_rub` (0,22); характеристики первого заказа — слабые
 предикторы (phi_k < 0,12).
-- День недели первой покупки значимо не влияет на возврат
-(разброс 3,5 п.п. в пределах погрешности).
+- День недели первой покупки: различия долей возврата **статистически
+  значимы** (хи-квадрат, p ≈ 0,0069), хотя наблюдаемый разброс невелик
+  (3,5 п.п., от 59,4% в четверг до 63,0% в понедельник).
 - Выручка с билета: средние почти равны (199 vs 201 ₽), но медиана
 у вернувшихся выше на 17% (191 vs 163 ₽) — связь слабая.
 
@@ -88,4 +102,4 @@ DB_NAME=data-analyst-afisha
 
 ## Автор
 
-Иван Деревянкин, курс «ML-инженерия» Яндекс Практикума. Кагорта 04
+Иван Деревянкин, курс «ML-инженерия» Яндекс Практикума. Когорта 04
