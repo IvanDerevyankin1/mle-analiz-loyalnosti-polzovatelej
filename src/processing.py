@@ -8,6 +8,7 @@ import seaborn as sns
 import phik
 from sqlalchemy import create_engine, URL
 from dotenv import load_dotenv
+from scipy.stats import chi2_contingency
 
 sns.set_style('whitegrid')
 
@@ -488,13 +489,26 @@ class DataProcessor:
         wd['diff_pct'] = (wd['diff_vs_avg'] * 100).round(2)
         print(wd.to_string(index=False))
 
+        # Хи-квадрат: день недели × вернулся/не вернулся
+        contingency = pd.crosstab(
+            self.profile['first_weekday'],
+            self.profile['is_two']
+        ).reindex(order)
+        chi2, p_value, dof, expected = chi2_contingency(contingency)
+
         spread = (wd['return_rate'].max() - wd['return_rate'].min()) * 100
         print(f'\nРазброс доли возврата по дням: {spread:.2f} п.п.')
-        if spread < 5:
-            print(f'ВЫВОД: день недели значимо не влияет на возврат '
-                  f'(разброс {spread:.1f} п.п. в пределах погрешности).')
+        print(f'Хи-квадрат: chi2 = {chi2:.3f}, p-value = {p_value:.4f}')
+
+        if p_value < 0.05:
+            print(f'ВЫВОД: различия по дням недели СТАТИСТИЧЕСКИ ЗНАЧИМЫ '
+                f'(p = {p_value:.4f} < 0,05), хотя наблюдаемый разброс '
+                f'невелик ({spread:.1f} п.п.).')
         else:
-            print(f'ВЫВОД: наблюдаются различия по дням (разброс {spread:.1f} п.п.).')
+            print(f'ВЫВОД: различия по дням недели статистически незначимы '
+                f'(p = {p_value:.4f} ≥ 0,05).')
+        self.weekday_p_value = p_value
+        self.weekday_spread = spread     
         return wd
 
     # ================= ШАГ 4.4. КОРРЕЛЯЦИЯ =================
@@ -725,14 +739,18 @@ class DataProcessor:
         print(f'- Desktop возвращается чаще mobile '
               f'({ret_dev.loc["desktop","return_rate"]:.1%} vs '
               f'{ret_dev.loc["mobile","return_rate"]:.1%}).')
-        h1 = self.test_hypotheses()['h1'] if False else None  # данные уже в логе
         print(f'- Гипотеза 1 (спорт > концерты): НЕ подтвердилась — '
               f'спорт {ret_type.loc["спорт","return_rate"]:.1%} против концертов '
               f'{ret_type.loc["концерты","return_rate"]:.1%}.')
         print(f'- Гипотеза 2 (в активных регионах возврат выше): ЧАСТИЧНО подтвердилась '
               f'на уровне групп; внутри топ-5 есть провальные регионы.')
-        print(f'- День недели первой покупки значимо не влияет: разброс в пределах '
-              f'статистической погрешности.')
+        if self.weekday_p_value < 0.05:
+           print(f'- День недели первой покупки: различия СТАТИСТИЧЕСКИ ЗНАЧИМЫ '
+                 f'(p = {self.weekday_p_value:.4f} < 0,05), хотя наблюдаемый разброс '
+                 f'невелик ({self.weekday_spread:.1f} п.п.).')
+        else:
+           print(f'- День недели первой покупки: различия статистически незначимы '
+                 f'(p = {self.weekday_p_value:.4f} ≥ 0,05).')        
         print(f'- Выручка с билета: средние почти равны, но медиана у вернувшихся '
               f'выше — связь слабая.')
         print(f'- С числом заказов сильнее всего связаны avg_days_between '
